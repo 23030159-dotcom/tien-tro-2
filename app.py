@@ -3,30 +3,31 @@ import streamlit as st
 # Cấu hình trang web
 st.set_page_config(page_title="App Tính Tiền Phòng Trọ", page_icon="🏠", layout="centered")
 
-st.title("🏠 Hệ Thống Tính Tiền Phòng Trọ Tự Động (10 Phòng)")
-st.write("Ứng dụng hỗ trợ chủ trọ tính toán và xuất hóa đơn nhanh chóng cho nhiều phòng.")
+st.title("🏠 Hệ Thống Tính Tiền Phòng Trọ Tự Động")
+st.write("Ứng dụng hỗ trợ chủ trọ tính toán và xuất hóa đơn nhanh chóng cho bao nhiêu phòng cũng được — chỉ cần chỉnh số lượng phòng ở thanh cấu hình bên trái.")
 
 st.divider()
 
 # --- KHỞI TẠO BỘ NHỚ LƯU DỮ LIỆU TỪNG PHÒNG ---
-SO_PHONG = 10
 if "du_lieu_phong" not in st.session_state:
-    st.session_state.du_lieu_phong = {
-        i: {
-            "dien_cu": 1200, "dien_moi": 1200,
-            "nuoc_cu": 450, "nuoc_moi": 450,
-            "so_nguoi": 1,
-        }
-        for i in range(1, SO_PHONG + 1)
-    }
+    st.session_state.du_lieu_phong = {}
 
 # --- PHẦN 1: CÀI ĐẶT ĐỊNH MỨC GIÁ (Sidebar - dùng chung cho tất cả các phòng) ---
 st.sidebar.header("⚙️ Cấu Hình Bảng Giá (Áp dụng chung)")
+SO_PHONG = st.sidebar.number_input("Số lượng phòng trọ:", min_value=1, max_value=200, value=10, step=1)
 gia_phong = st.sidebar.number_input("Tiền phòng cố định (VNĐ):", min_value=0, value=2500000, step=100000)
 gia_dien = st.sidebar.number_input("Giá điện (VNĐ/kWh):", min_value=0, value=3500, step=100)
 gia_nuoc = st.sidebar.number_input("Giá nước (VNĐ/khối):", min_value=0, value=15000, step=500)
 gia_wifi = st.sidebar.number_input("Tiền Wifi/Phòng (VNĐ):", min_value=0, value=100000, step=10000)
 gia_rac = st.sidebar.number_input("Tiền rác & dịch vụ (VNĐ):", min_value=0, value=50000, step=5000)
+
+# Đảm bảo có đủ dữ liệu cho đúng số phòng hiện tại (thêm phòng mới nếu tăng số lượng)
+for i in range(1, SO_PHONG + 1):
+    if i not in st.session_state.du_lieu_phong:
+        st.session_state.du_lieu_phong[i] = {
+            "dien_cu": 0, "dien_moi": 0,
+            "nuoc_cu": 0, "nuoc_moi": 0,
+        }
 
 # --- PHẦN 2: CHỌN PHÒNG CẦN NHẬP SỐ LIỆU ---
 st.header("📝 Nhập Số Liệu Tiêu Thụ Theo Phòng")
@@ -80,9 +81,6 @@ else:
 | **🗑️ Tiền rác & dịch vụ** | Gói cố định | {gia_rac:,.0f} |
 """)
 
-    tien_moi_nguoi = ket_qua["tong"] / du_lieu["so_nguoi"]
-    st.info(f"👉 Mỗi người (Phòng {phong_dang_chon}, {du_lieu['so_nguoi']} người) cần đóng: **{tien_moi_nguoi:,.0f} VNĐ**")
-
     st.subheader("📱 Tin nhắn gửi nhanh")
     tin_nhan = (
         f"Thông báo tiền phòng {phong_dang_chon} tháng này:\n"
@@ -90,11 +88,11 @@ else:
         f"- Điện: {ket_qua['so_dien']}kWh ({ket_qua['tien_dien']:,.0f}đ)\n"
         f"- Nước: {ket_qua['so_nuoc']} khối ({ket_qua['tien_nuoc']:,.0f}đ)\n"
         f"- Wifi + Rác: {(gia_wifi + gia_rac):,.0f}đ\n"
-        f"=> TỔNG: {ket_qua['tong']:,.0f}đ (Mỗi người: {tien_moi_nguoi:,.0f}đ). Các bạn chuyển khoản sớm nhé!"
+        f"=> TỔNG: {ket_qua['tong']:,.0f}đ. Các bạn chuyển khoản sớm nhé!"
     )
     st.text_area("Copy đoạn văn bản này để gửi cho phòng trọ:", value=tin_nhan, height=150, key=f"tin_nhan_{phong_dang_chon}")
 
-# --- PHẦN 5: BẢNG TỔNG HỢP TOÀN BỘ 10 PHÒNG ---
+# --- PHẦN 5: BẢNG TỔNG HỢP TOÀN BỘ CÁC PHÒNG ---
 st.divider()
 st.header("🏘️ Bảng Tổng Hợp Toàn Dãy Trọ")
 
