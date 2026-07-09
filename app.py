@@ -45,8 +45,6 @@ with col2:
     du_lieu["nuoc_cu"] = st.number_input("Số nước CŨ (khối):", min_value=0, value=du_lieu["nuoc_cu"], key=f"nuoc_cu_{phong_dang_chon}")
     du_lieu["nuoc_moi"] = st.number_input("Số nước MỚI (khối):", min_value=0, value=du_lieu["nuoc_moi"], key=f"nuoc_moi_{phong_dang_chon}")
 
-du_lieu["so_nguoi"] = st.slider("Số lượng thành viên trong phòng:", min_value=1, max_value=6, value=du_lieu["so_nguoi"], key=f"so_nguoi_{phong_dang_chon}")
-
 # --- PHẦN 3: HÀM TÍNH TOÁN CHO 1 PHÒNG ---
 def tinh_tien_phong(d):
     so_dien = d["dien_moi"] - d["dien_cu"]
@@ -109,16 +107,16 @@ for i in range(1, SO_PHONG + 1):
     kq = tinh_tien_phong(d)
     if kq["loi"]:
         co_loi_phong_nao = True
-        hang.append(f"| Phòng {i} | ⚠️ Lỗi số liệu | - | - | - |")
+        hang.append(f"| Phòng {i} | {d['dien_cu']} | {d['dien_moi']} | ⚠️ Lỗi | {d['nuoc_cu']} | {d['nuoc_moi']} | ⚠️ Lỗi | - |")
     else:
         tong_toan_day += kq["tong"]
         hang.append(
-            f"| Phòng {i} | {kq['so_dien']} kWh | {kq['so_nuoc']} khối | {d['so_nguoi']} người | {kq['tong']:,.0f} |"
+            f"| Phòng {i} | {d['dien_cu']} | {d['dien_moi']} | {kq['so_dien']} kWh | {d['nuoc_cu']} | {d['nuoc_moi']} | {kq['so_nuoc']} khối | {kq['tong']:,.0f} |"
         )
 
 bang_md = (
-    "| Phòng | Điện | Nước | Số người | Tổng tiền (VNĐ) |\n"
-    "| :--- | :--- | :--- | :--- | :--- |\n" + "\n".join(hang)
+    "| Phòng | Điện cũ | Điện mới | Điện tiêu thụ | Nước cũ | Nước mới | Nước tiêu thụ | Tổng tiền (VNĐ) |\n"
+    "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n" + "\n".join(hang)
 )
 st.markdown(bang_md)
 
